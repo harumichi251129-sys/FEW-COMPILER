@@ -38,18 +38,24 @@ async function fewRunner(code) {
 
         if(prog[i][1] == "<-") setV(prog[i][0], prog[i][2]);
         if(prog[i][0] == "print") echo(repV(prog[i][1]));
-        if(prog[i][0] == "if") {
+        if(prog[i][0] == "if" && prog[i][4] == "jamp") {
+            let targetLine = -1;
             if((prog[i][2] == "==") && (prog[i][1] != prog[i][3])) {
-                const targetLine = Number(prog[i][5]);
-                i = targetLine;
+                targetLine = prog[i][5];
+            } else if((prog[i][2] == "!=") && (prog[i][1] == prog[i][3])) {
+                targetLine = prog[i][5];
             }
+            await waitfor(1);
+            for(let a = 0;(prog[a][0] == "point" ) && (prog[a][1] == targetLine);a++) i = a;
         }
     }
 }
 
-fewRunner(`.a <- 1000
+fewRunner(`point a
+.a <- 100
 print .a
 #a <- ABCDEFG
 print aaa
+if .a == 100 jamp a
 print #a`);
 </script>
