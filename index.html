@@ -1,5 +1,4 @@
 <div id="console"></div>
-<div id="result"></div>
 
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
 
@@ -9,9 +8,48 @@ canvas = document.getElementById("result");
 textOutput = document.getElementById("console");
 
 async function fewRunner(code) {
-    const prog = code.split("\n");
+    let prog = code.split("\n");
+    let vari = Array(26).fill(0);
+    let svari = Array(26).fill("");
+    const vnM = "abcdefghijklmnopqrstuvwxyz";
 
-    
+    function repV(text) {
+        if(text[0] == ".") {
+            let index = vnM.indexOf(text[1]);
+            return index >= 0 ? vari[index] : 0;
+        }
+        if(text[0] == "#") {
+            let index = vnM.indexOf(text[1]);
+            return index >= 0 ? svari[index] : "";
+        }
+        return isNaN(text) ? text : Number(text);
+    }
+
+    function setV(name, value) {
+        let index = vnM.indexOf(name[1]);
+        if(index < 0) return;
+
+        if(name[0] == ".") vari[index] = repV(value);
+        if(name[0] == "#") svari[index] = repV(value);
+    }
+
+    for(let i = 0;i < prog.length;i++) {
+        prog[i] = prog[i].split(/\s+/);
+
+        if(prog[i][1] == "<-") setV(prog[i][0], prog[i][2]);
+        if(prog[i][0] == "print") echo(repV(prog[i][1]));
+        if(prog[i][0] == "if") {
+            if((prog[i][2] == "==") && (prog[i][1] != prog[i][3])) {
+                const targetLine = Number(prog[i][5]);
+                i = targetLine;
+            }
+        }
+    }
 }
-fewRunner();
+
+fewRunner(`.a <- 1000
+print .a
+#a <- ABCDEFG
+print aaa
+print #a`);
 </script>
