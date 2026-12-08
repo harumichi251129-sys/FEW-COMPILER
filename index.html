@@ -1,63 +1,6 @@
-<div id="console"></div>
-<div id="result"></div>
 
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<script src="https://draw-js.oneapp.dev/Draw.js"></script>
-<script>
-canvas = document.getElementById("result");
-textOutput = document.getElementById("console");
-
-async function run(code) {
-    let rp = 0;
-    let prog = code.split("\n");
-    let nVari = new Int32Array(27);
-    const variN = "abcdefghijklmnopqrstuvwxyz";
-    const ascii = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    for(let i=0;i<prog.length;i++) { prog[i] = prog[i].split(" "); }
-
-    function repV(vari) {
-        if(vari[0] == ".") return nVari[variN.indexOf(vari[1])];
-        if(vari[0] == "#") return ascii.indexOf(vari[1]);
-
-        return vari;
-    }
-
-    async function go(t) {
-        for(let i=0;i<prog.length;i++) {
-            if(prog[i][0] == "!" && prog[i][1] == t) {
-                rp = i;
-                break;
-            }
-        }
-        await waitfor(1);
-    }
-
-    while(rp < prog.length) {
-        if(prog[rp][0][0] == "." && prog[rp][1] == "<-") { nVari[variN.indexOf(prog[rp][0][1])] = Number(repV(prog[rp][2])); }
-        if(prog[rp][0] == "br") { echo("<br>") }
-
-        if(prog[rp][1] == "+") { nVari[variN.indexOf(prog[rp][0][1])] += Number(repV(prog[rp][2])); }
-        if(prog[rp][1] == "-") { nVari[variN.indexOf(prog[rp][0][1])] -= Number(repV(prog[rp][2])); }
-        if(prog[rp][1] == "*") { nVari[variN.indexOf(prog[rp][0][1])] *= Number(repV(prog[rp][2])); }
-        if(prog[rp][1] == "/") { nVari[variN.indexOf(prog[rp][0][1])] /= Number(repV(prog[rp][2])); }
-        if(prog[rp][1] == "%") { nVari[variN.indexOf(prog[rp][0][1])] %= Number(repV(prog[rp][2])); }
-
-        if(prog[rp][0] == "print") {
-            if(prog[rp][1]=="n") echo(repV(prog[rp][2]));
-            if(prog[rp][1]=="s") echo(ascii[Number(repV(prog[rp][2]))] || "");
-        }
-        if(prog[rp][0] == "go") { go(prog[rp][1]); }
-        if(prog[rp][0]=="if" && prog[rp][4]=="go") {
-            if(prog[rp][2]=="-eq" && Number(repV(prog[rp][1])) == Number(repV(prog[rp][3]))) { go(prog[rp][5]); }
-            if(prog[rp][2]=="<" && Number(repV(prog[rp][1])) < Number(repV(prog[rp][3]))) { go(prog[rp][5]); }
-            if(prog[rp][2]==">" && Number(repV(prog[rp][1])) > Number(repV(prog[rp][3]))) { go(prog[rp][5]); }
-        }
-
-        rp++;
-    }
-}
-
-run(`.a <- 1
+<style> button,textarea,div { font-family: 'Share Tech Mono', monospace; } textarea { width:300px; height:500px;  } </style>
+<textarea id="program">.a <- 1
 
 ! start
 .b <- .a
@@ -110,5 +53,68 @@ if .a -eq 100 go end
 .a + 1
 go start
 
-! end`);
+! end</textarea><br><br>
+<button id="run">Run</button><br>
+
+<div id="console"></div>
+
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script>
+function echo(text) { document.getElementById("console").innerHTML += text; }
+function waitfor(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+async function run(code) {
+    let rp = 0;
+    let prog = code.split("\n");
+    let nVari = new Int32Array(27);
+    const variN = "abcdefghijklmnopqrstuvwxyz";
+    const ascii = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    for(let i=0;i<prog.length;i++) { prog[i] = prog[i].split(" "); }
+
+    function repV(vari) {
+        if(vari[0] == ".") return nVari[variN.indexOf(vari[1])];
+        if(vari[0] == "#") return ascii.indexOf(vari[1]);
+
+        return vari;
+    }
+
+    async function go(t) {
+        for(let i=0;i<prog.length;i++) {
+            if(prog[i][0] == "!" && prog[i][1] == t) {
+                rp = i;
+                break;
+            }
+        }
+        await waitfor(1);
+    }
+
+    while(rp < prog.length) {
+        if(prog[rp][0][0] == "." && prog[rp][1] == "<-") { nVari[variN.indexOf(prog[rp][0][1])] = Number(repV(prog[rp][2])); }
+        if(prog[rp][0] == "br") { echo("<br>") }
+
+        if(prog[rp][1] == "+") { nVari[variN.indexOf(prog[rp][0][1])] += Number(repV(prog[rp][2])); }
+        if(prog[rp][1] == "-") { nVari[variN.indexOf(prog[rp][0][1])] -= Number(repV(prog[rp][2])); }
+        if(prog[rp][1] == "*") { nVari[variN.indexOf(prog[rp][0][1])] *= Number(repV(prog[rp][2])); }
+        if(prog[rp][1] == "/") { nVari[variN.indexOf(prog[rp][0][1])] /= Number(repV(prog[rp][2])); }
+        if(prog[rp][1] == "%") { nVari[variN.indexOf(prog[rp][0][1])] %= Number(repV(prog[rp][2])); }
+
+        if(prog[rp][0] == "print") {
+            if(prog[rp][1]=="n") echo(repV(prog[rp][2]));
+            if(prog[rp][1]=="s") echo(ascii[Number(repV(prog[rp][2]))] || "");
+        }
+        if(prog[rp][0] == "go") { go(prog[rp][1]); }
+        if(prog[rp][0]=="if" && prog[rp][4]=="go") {
+            if(prog[rp][2]=="-eq" && Number(repV(prog[rp][1])) == Number(repV(prog[rp][3]))) { go(prog[rp][5]); }
+            if(prog[rp][2]=="<" && Number(repV(prog[rp][1])) < Number(repV(prog[rp][3]))) { go(prog[rp][5]); }
+            if(prog[rp][2]==">" && Number(repV(prog[rp][1])) > Number(repV(prog[rp][3]))) { go(prog[rp][5]); }
+        }
+
+        rp++;
+    }
+}
+
+document.getElementById("run").onclick = () => {
+    document.getElementById("console").innerHTML = "";
+    run(document.getElementById("program").value);
+}
 </script>
