@@ -1,61 +1,120 @@
+
 <div id="console"></div>
+<div id="result"></div>
 
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
-
 <script src="https://draw-js.oneapp.dev/Draw.js"></script>
 <script>
 canvas = document.getElementById("result");
 textOutput = document.getElementById("console");
 
-async function fewRunner(code) {
+async function run(code) {
+    let rp = 0;
     let prog = code.split("\n");
-    let vari = Array(26).fill(0);
-    let svari = Array(26).fill("");
-    const vnM = "abcdefghijklmnopqrstuvwxyz";
+    let nVari = new Int32Array(27);
+    const variN = "abcdefghijklmnopqrstuvwxyz";
+    const ascii = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
-    function repV(text) {
-        if(text[0] == ".") {
-            let index = vnM.indexOf(text[1]);
-            return index >= 0 ? vari[index] : 0;
+    for(let i=0;i<prog.length;i++) { prog[i] = prog[i].split(" "); }
+
+    function repV(vari) {
+        if(vari[0] == ".") {
+            return nVari[variN.indexOf(vari[1])];
+        } else {
+            return vari;
         }
-        if(text[0] == "#") {
-            let index = vnM.indexOf(text[1]);
-            return index >= 0 ? svari[index] : "";
-        }
-        return isNaN(text) ? text : Number(text);
     }
 
-    function setV(name, value) {
-        let index = vnM.indexOf(name[1]);
-        if(index < 0) return;
-
-        if(name[0] == ".") vari[index] = repV(value);
-        if(name[0] == "#") svari[index] = repV(value);
-    }
-
-    for(let i = 0;i < prog.length;i++) {
-        prog[i] = prog[i].split(/\s+/);
-
-        if(prog[i][1] == "<-") setV(prog[i][0], prog[i][2]);
-        if(prog[i][0] == "print") echo(repV(prog[i][1]));
-        if(prog[i][0] == "if" && prog[i][4] == "jamp") {
-            let targetLine = -1;
-            if((prog[i][2] == "==") && (prog[i][1] != prog[i][3])) {
-                targetLine = prog[i][5];
-            } else if((prog[i][2] == "!=") && (prog[i][1] == prog[i][3])) {
-                targetLine = prog[i][5];
+    async function go(t) {
+        for(let i=0;i<prog.length;i++) {
+            if(prog[i][0] == "!" && prog[i][1] == t) {
+                rp = i;
+                break;
             }
-            await waitfor(1);
-            for(let a = 0;(prog[a][0] == "point" ) && (prog[a][1] == targetLine);a++) i = a;
         }
+        await waitfor(1);
+    }
+
+    while(rp < prog.length) {
+        if(prog[rp][0][0] == "." && prog[rp][1] == "<-") { nVari[variN.indexOf(prog[rp][0][1])] = Number(repV(prog[rp][2])); }
+        if(prog[rp][0] == "br") { echo("<br>") }
+
+        if(prog[rp][1] == "+") { nVari[variN.indexOf(prog[rp][0][1])] += Number(repV(prog[rp][2])); }
+        if(prog[rp][1] == "-") { nVari[variN.indexOf(prog[rp][0][1])] -= Number(repV(prog[rp][2])); }
+        if(prog[rp][1] == "*") { nVari[variN.indexOf(prog[rp][0][1])] *= Number(repV(prog[rp][2])); }
+        if(prog[rp][1] == "/") { nVari[variN.indexOf(prog[rp][0][1])] /= Number(repV(prog[rp][2])); }
+        if(prog[rp][1] == "%") { nVari[variN.indexOf(prog[rp][0][1])] %= Number(repV(prog[rp][2])); }
+
+        if(prog[rp][0] == "print") {
+            if(prog[rp][1]=="n") echo(repV(prog[rp][2]));
+            if(prog[rp][1]=="s") echo(ascii[Number(repV(prog[rp][2]))] || "");
+        }
+        if(prog[rp][0] == "go") { go(prog[rp][1]); }
+        if(prog[rp][0]=="if" && prog[rp][4]=="go") {
+            if(prog[rp][2]=="-eq" && Number(repV(prog[rp][1])) == Number(repV(prog[rp][3]))) { go(prog[rp][5]); }
+            if(prog[rp][2]=="<" && Number(repV(prog[rp][1])) < Number(repV(prog[rp][3]))) { go(prog[rp][5]); }
+            if(prog[rp][2]==">" && Number(repV(prog[rp][1])) > Number(repV(prog[rp][3]))) { go(prog[rp][5]); }
+        }
+
+        rp++;
     }
 }
 
-fewRunner(`point a
-.a <- 100
-print .a
-#a <- ABCDEFG
-print aaa
-if .a == 100 jamp a
-print #a`);
+run(`
+.a <- 1
+
+! start
+.b <- .a
+.b % 3
+.c <- .a
+.c % 5
+
+if .b -eq 0 go fizzcheck
+if .c -eq 0 go buzz
+go number
+
+! fizzcheck
+if .c -eq 0 go fizzbuzz
+go fizz
+
+! fizz
+print s 31
+print s 8
+print s 25
+print s 25
+br
+go next
+
+! buzz
+print s 27
+print s 20
+print s 25
+print s 25
+br
+go next
+
+! fizzbuzz
+print s 31
+print s 8
+print s 25
+print s 25
+print s 27
+print s 20
+print s 25
+print s 25
+br
+go next
+
+! number
+print n .a
+br
+
+! next
+if .a -eq 100 go end
+.a + 1
+go start
+
+! end
+
+`);
 </script>
