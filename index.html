@@ -14,15 +14,11 @@ async function run(code) {
     let nVari = new Int32Array(27);
     const variN = "abcdefghijklmnopqrstuvwxyz";
     const ascii = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-
     for(let i=0;i<prog.length;i++) { prog[i] = prog[i].split(" "); }
 
     function repV(vari) {
-        if(vari[0] == ".") {
-            return nVari[variN.indexOf(vari[1])];
-        } else {
-            return vari;
-        }
+        if(vari[0] == ".") return nVari[variN.indexOf(vari[1])];
+        return vari;
     }
 
     async function go(t) {
