@@ -60,8 +60,7 @@ async function run(code) {
     }
 }
 
-run(`
-.a <- 1
+run(`.a <- 1
 
 ! start
 .b <- .a
@@ -114,7 +113,5 @@ if .a -eq 100 go end
 .a + 1
 go start
 
-! end
-
-`);
+! end`);
 </script>
