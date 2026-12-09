@@ -70,7 +70,7 @@ async function run(code) {
     let prog = code.split("\n");
     let nVari = new Int32Array(27);
     const variN = "abcdefghijklmnopqrstuvwxyz";
-    const ascii = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    const ascii = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.<>/?;:'\"[]{}\\|`~!@#$%^&*()-_=+ \"'`";
     for(let i=0;i<prog.length;i++) { prog[i] = prog[i].split(" "); }
 
     function repV(vari) {
