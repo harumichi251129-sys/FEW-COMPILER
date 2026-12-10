@@ -70,7 +70,7 @@ async function run(code) {
     let prog = code.split("\n");
     let nVari = new Int32Array(27);
     const variN = "abcdefghijklmnopqrstuvwxyz";
-    const ascii = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.<>/?;:'\"[]{}\\|`~!@#$%^&*()-_=+ \"'`";
+    const ascii = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.<>/?;:'\"[]{}\\|`~!@#$%^&*()-_=+ \"'`あ";
     for(let i=0;i<prog.length;i++) { prog[i] = prog[i].split(" "); }
 
     function repV(vari) {
@@ -93,6 +93,7 @@ async function run(code) {
     while(rp < prog.length) {
         if(prog[rp][0][0] == "." && prog[rp][1] == "<-") { nVari[variN.indexOf(prog[rp][0][1])] = Number(repV(prog[rp][2])); }
         if(prog[rp][0] == "br") { echo("<br>") }
+        if(prog[rp][0] == "sp") { echo(" ") }
 
         if(prog[rp][1] == "+") { nVari[variN.indexOf(prog[rp][0][1])] += Number(repV(prog[rp][2])); }
         if(prog[rp][1] == "-") { nVari[variN.indexOf(prog[rp][0][1])] -= Number(repV(prog[rp][2])); }
