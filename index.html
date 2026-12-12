@@ -105,11 +105,11 @@ async function run(code) {
             if(prog[rp][1]=="n") echo(repV(prog[rp][2]));
             if(prog[rp][1]=="s") echo(ascii[Number(repV(prog[rp][2]))] || "");
         }
-        if(prog[rp][0] == "go") { go(prog[rp][1]); }
+        if(prog[rp][0] == "go") { await go(prog[rp][1]); }
         if(prog[rp][0]=="if" && prog[rp][4]=="go") {
-            if(prog[rp][2]=="-eq" && Number(repV(prog[rp][1])) == Number(repV(prog[rp][3]))) { go(prog[rp][5]); }
-            if(prog[rp][2]=="<" && Number(repV(prog[rp][1])) < Number(repV(prog[rp][3]))) { go(prog[rp][5]); }
-            if(prog[rp][2]==">" && Number(repV(prog[rp][1])) > Number(repV(prog[rp][3]))) { go(prog[rp][5]); }
+            if(prog[rp][2]=="-eq" && Number(repV(prog[rp][1])) == Number(repV(prog[rp][3]))) { await go(prog[rp][5]); }
+            if(prog[rp][2]=="<" && Number(repV(prog[rp][1])) < Number(repV(prog[rp][3]))) { await go(prog[rp][5]); }
+            if(prog[rp][2]==">" && Number(repV(prog[rp][1])) > Number(repV(prog[rp][3]))) { await go(prog[rp][5]); }
         }
 
         rp++;
